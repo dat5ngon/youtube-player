@@ -1081,6 +1081,31 @@ body {
     transform: translateX(-50%) translateY(0);
 }
 
+/* Toast with an action button (Undo): clickable only while visible */
+.toast.has-action {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 8px 4px 20px;
+}
+
+.toast.has-action.show {
+    pointer-events: auto;
+}
+
+.toast-action {
+    min-height: 44px;
+    padding: 0 12px;
+    background: none;
+    border: none;
+    color: #ff6b6b; /* lighter than --accent so the label reaches 4.5:1 on the toast */
+    font: inherit;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+}
+
 /* Load More Button */
 .load-more-btn {
     display: block;

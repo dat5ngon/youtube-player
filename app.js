@@ -571,8 +571,18 @@ function addVideo(pid, video) {
 function removeVideo(pid, vid) {
     const pl = playlists.find(p => p.id === pid);
     if (!pl) return;
-    pl.videos = pl.videos.filter(v => v.id !== vid);
-    savePlaylists(); renderPlaylistVids(pl); showToast('Video removed');
+    const index = pl.videos.findIndex(v => v.id === vid);
+    if (index === -1) return;
+    const [removed] = pl.videos.splice(index, 1);
+    savePlaylists(); renderPlaylistVids(pl);
+    showToast('Video removed', { label: 'Undo', onClick: () => {
+        const target = playlists.find(p => p.id === pid);
+        if (!target || target.videos.some(v => v.id === vid)) return;
+        target.videos.splice(Math.min(index, target.videos.length), 0, removed);
+        savePlaylists();
+        if (currentPlaylistId === pid) renderPlaylistVids(target);
+        showToast('Video restored');
+    }});
 }
 
 function deletePlaylist() {
@@ -693,12 +703,21 @@ function placeholderImage() {
 }
 
 let toastTimer;
-function showToast(msg) {
+// action: optional { label, onClick } button (e.g. Undo); toasts with an action stay 5s instead of 2.5s
+function showToast(msg, action) {
     let t = document.querySelector('.toast');
     if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); }
-    t.textContent = msg; t.classList.add('show');
+    t.textContent = msg;
+    t.classList.toggle('has-action', !!action);
+    if (action) {
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'toast-action'; btn.textContent = action.label;
+        btn.onclick = () => { clearTimeout(toastTimer); t.classList.remove('show'); action.onClick(); };
+        t.appendChild(btn);
+    }
+    t.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+    toastTimer = setTimeout(() => t.classList.remove('show'), action ? 5000 : 2500);
 }
 
 // Google Drive Sync (via SafePlace iframe + postMessage)
